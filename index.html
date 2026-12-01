@@ -329,7 +329,7 @@ document.getElementById('registrationForm').addEventListener('submit',async e=>{
  const area=document.getElementById('adminArea'),loginPanel=document.getElementById('adminLoginPanel'),dash=document.getElementById('adminDashboard'),view=document.getElementById('adminView');
  let token=sessionStorage.getItem('bd_admin_session')||'',currentAdmin=null,activeView='overview';
  const $=id=>document.getElementById(id), esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- const BD_SCANNER_URL = 'https://badtmeezdil26-coder.github.io/badtameez-dil-final-test/scanner-test.html'; // Hosted HTTPS scanner page.
+ const BD_SCANNER_URL = 'https://badtmeezdil26-coder.github.io/badtameez-dil/scanner-test.html'; // Hosted HTTPS scanner page.
  function call(name,...args){return bdApiCall(name,args);}
  function showAdmin(){area.classList.remove('admin-hidden');$('formCard').classList.add('admin-hidden');$('successCard').classList.add('admin-hidden');window.scrollTo({top:0,behavior:'smooth'});}
  function hideAdmin(){area.classList.add('admin-hidden');$('formCard').classList.remove('admin-hidden');}
