@@ -236,8 +236,13 @@ let bdBridgeCounter=0;
 const bdPending=new Map();
 window.addEventListener('message',ev=>{
  const d=ev.data;
+ // Apps Script may wrap HtmlService output in an additional Google-owned frame.
+ // The response is therefore sent to window.top; correlate by the unguessable request ID
+ // rather than requiring event.source to equal the outer iframe's contentWindow.
  if(!d||d.type!=='BD_TEST_API_RESPONSE'||!d.id||!bdPending.has(d.id))return;
- const p=bdPending.get(d.id);if(p.frame&&ev.source!==p.frame.contentWindow)return;bdPending.delete(d.id);clearTimeout(p.timer);
+ let host='';try{host=new URL(ev.origin).hostname;}catch(_e){return;}
+ if(!(host==='script.google.com'||host.endsWith('.script.google.com')||host==='script.googleusercontent.com'||host.endsWith('.script.googleusercontent.com')))return;
+ const p=bdPending.get(d.id);bdPending.delete(d.id);clearTimeout(p.timer);
  const frame=document.getElementById('bdApiFrame-'+d.id);if(frame)frame.remove();
  if(d.ok)p.resolve(d.result);else p.reject(new Error(d.error||'The server could not complete the request.'));
 });
