@@ -1,0 +1,27 @@
+[
+  {
+    "file": "Code.gs",
+    "bytes": 491899,
+    "sha256": "87e27270749390e6bb824246b90b1c74238b4028f36074332ba6bdafe4a7af56"
+  },
+  {
+    "file": "Index.html",
+    "bytes": 359349,
+    "sha256": "7e6b9d2f46654aa51274ed15f1d4beb2bc7d7c62b7a3ed8afe421e06023281de"
+  },
+  {
+    "file": "README_TEST_DEPLOYMENT.txt",
+    "bytes": 4355,
+    "sha256": "63bbbcc37230c40ae5ab81d5b2cca3b085794d46319423d3f8118c0618a7b92f"
+  },
+  {
+    "file": "TicketDownload.html",
+    "bytes": 3765,
+    "sha256": "ea34145ac2a0606e6a9e41cfca88e27dcafb43e866a76ef503bffa4bef299d0c"
+  },
+  {
+    "file": "scanner-test.html",
+    "bytes": 18077,
+    "sha256": "81283e1086e115addcde7d06de8c19b64446cef59a9ce0a840be1203c67830ee"
+  }
+]
