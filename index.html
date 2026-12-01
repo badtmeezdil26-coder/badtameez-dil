@@ -240,8 +240,13 @@ window.addEventListener('message',ev=>{
  // The response is therefore sent to window.top; correlate by the unguessable request ID
  // rather than requiring event.source to equal the outer iframe's contentWindow.
  if(!d||d.type!=='BD_TEST_API_RESPONSE'||!d.id||!bdPending.has(d.id))return;
- let host='';try{host=new URL(ev.origin).hostname;}catch(_e){return;}
- if(!(host==='script.google.com'||host.endsWith('.script.google.com')||host==='script.googleusercontent.com'||host.endsWith('.script.googleusercontent.com')))return;
+ // HtmlService may execute the response in a sandbox with an opaque "null" origin.
+ // Accept that origin only for a currently pending high-entropy request ID; otherwise
+ // require a Google Apps Script origin.
+ if(ev.origin!=='null'){
+  let host='';try{host=new URL(ev.origin).hostname;}catch(_e){return;}
+  if(!(host==='script.google.com'||host.endsWith('.script.google.com')||host==='script.googleusercontent.com'||host.endsWith('.script.googleusercontent.com')))return;
+ }
  const p=bdPending.get(d.id);bdPending.delete(d.id);clearTimeout(p.timer);
  const frame=document.getElementById('bdApiFrame-'+d.id);if(frame)frame.remove();
  if(d.ok)p.resolve(d.result);else p.reject(new Error(d.error||'The server could not complete the request.'));
@@ -249,7 +254,7 @@ window.addEventListener('message',ev=>{
 function bdApiCall(name,args){
  return new Promise((resolve,reject)=>{
   if(!BD_API_ALLOWED.has(name)){reject(new Error('This server action is not enabled.'));return;}
-  const id='bdreq-'+Date.now()+'-'+(++bdBridgeCounter);
+  const id='bdreq-'+(window.crypto&&crypto.randomUUID?crypto.randomUUID():Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join(''));
   const frame=document.createElement('iframe');frame.name=id;frame.id='bdApiFrame-'+id;frame.hidden=true;document.body.appendChild(frame);
   const form=document.createElement('form');form.method='POST';form.action=BD_API_URL;form.target=id;form.style.display='none';
   const field=document.createElement('input');field.type='hidden';field.name='payload';
