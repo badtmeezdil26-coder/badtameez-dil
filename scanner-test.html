@@ -44,7 +44,7 @@ main{width:min(100%,620px);margin:0 auto;padding:clamp(8px,3vw,22px) 0}.brand{te
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
 <script>
 'use strict';
-const ALLOWED_DASHBOARD_ORIGIN='https://PASTE-TEST-APPS-SCRIPT-ORIGIN-HERE';
+const ALLOWED_DASHBOARD_ORIGIN='https://badtmeezdil26-coder.github.io';
 const $=id=>document.getElementById(id),statusEl=$('status'),video=$('video'),startBtn=$('start'),stopBtn=$('stop'),resultPanel=$('ticketResult'),confirmBtn=$('confirm'),confirmGroupBtn=$('confirmGroup'),groupMembersEl=$('groupMembers'),nextActions=$('nextActions');
 let stream=null,detector=null,running=false,scanTimer=0,scanGeneration=0,nonce='',dashboardOrigin='',pendingScanId='',pendingTicketId='',readyRetry=null,scanBusy=false,scanLoopBusy=false,canvas=null,ctx=null;
 const validId=v=>/^BDT-[A-Z0-9]{12}$/.test(v)||/^BD-COMP-[A-Z0-9]{10}$/.test(v);
