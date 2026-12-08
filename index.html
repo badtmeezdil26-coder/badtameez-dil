@@ -267,7 +267,10 @@ main{position:relative;z-index:1;width:min(100% - 30px,690px);margin:0 auto;padd
 </div>
 <script>
 
-// GitHub Pages -> Apps Script TEST API bridge. Uses a hidden form/iframe POST to avoid CORS preflight.
+// GitHub Pages -> Apps Script API bridge.
+// Keep the response iframe attached and render it off-screen (not display:none):
+// iOS WebKit / Instagram's in-app browser can drop navigations or postMessage
+// responses from fully hidden cross-site iframes.
 const BD_API_URL = 'https://script.google.com/macros/s/AKfycbzxUFzyXYYoPVg1ilS9tGKnbD04grAL0rllhP-KVPn4ItTisBJjmK5H2zI0rWhcaHhe/exec';
 const BD_API_ALLOWED = new Set([
  'submitRegistration','adminInitialiseOwner','adminLogin','adminLogout','adminGetOverview',
@@ -291,6 +294,7 @@ window.addEventListener('message',ev=>{
  if(!trustedOrigin)return;
  const p=bdPending.get(d.id);bdPending.delete(d.id);clearTimeout(p.timer);
  const frame=document.getElementById('bdApiFrame-'+d.id);if(frame)frame.remove();
+ if(p.form&&p.form.parentNode)p.form.remove();
  if(d.ok)p.resolve(d.result);else p.reject(new Error(d.error||'The server could not complete the request.'));
 });
 function bdApiCall(name,args){
@@ -298,13 +302,45 @@ function bdApiCall(name,args){
   if(!BD_API_ALLOWED.has(name)){reject(new Error('This server action is not enabled.'));return;}
   const random=new Uint32Array(4);window.crypto.getRandomValues(random);
   const id='bdreq-'+Array.from(random,x=>x.toString(16).padStart(8,'0')).join('');
-  const frame=document.createElement('iframe');frame.name=id;frame.id='bdApiFrame-'+id;frame.hidden=true;document.body.appendChild(frame);
-  const form=document.createElement('form');form.method='POST';form.action=BD_API_URL;form.target=id;form.style.display='none';
-  const field=document.createElement('input');field.type='hidden';field.name='payload';
-  field.value=JSON.stringify({id,method:name,args});form.appendChild(field);document.body.appendChild(form);
-  const timer=setTimeout(()=>{bdPending.delete(id);const f=document.getElementById('bdApiFrame-'+id);if(f)f.remove();reject(new Error('The server did not respond in time. Check the Apps Script service and try again.'));},35000);
-  bdPending.set(id,{resolve,reject,timer,frame});
-  try{form.submit();}catch(e){clearTimeout(timer);bdPending.delete(id);reject(e);}finally{setTimeout(()=>form.remove(),1000);}
+  const frame=document.createElement('iframe');
+  frame.name=id;
+  frame.id='bdApiFrame-'+id;
+  frame.setAttribute('aria-hidden','true');
+  frame.setAttribute('tabindex','-1');
+  // Do not use the hidden attribute or display:none: preserve WebKit iframe navigation.
+  frame.style.cssText='position:fixed;width:1px;height:1px;left:-10px;top:-10px;border:0;opacity:0.01;pointer-events:none;';
+  document.body.appendChild(frame);
+
+  const form=document.createElement('form');
+  form.method='POST';
+  form.action=BD_API_URL;
+  form.target=id;
+  form.style.cssText='position:absolute;width:1px;height:1px;left:-10px;top:-10px;overflow:hidden;';
+  const field=document.createElement('input');
+  field.type='hidden';
+  field.name='payload';
+  field.value=JSON.stringify({id,method:name,args});
+  form.appendChild(field);
+  document.body.appendChild(form);
+
+  // Allow slower iOS in-app WebViews and Apps Script cold starts to finish.
+  const timer=setTimeout(()=>{
+    bdPending.delete(id);
+    const f=document.getElementById('bdApiFrame-'+id);
+    if(f)f.remove();
+    if(form.parentNode)form.remove();
+    reject(new Error('The server did not respond within 60 seconds. Your registration may not have been received. Please try again once, or open this page in Safari/Chrome.'));
+  },60000);
+  bdPending.set(id,{resolve,reject,timer,frame,form});
+  try{
+    form.submit();
+  }catch(e){
+    clearTimeout(timer);
+    bdPending.delete(id);
+    frame.remove();
+    if(form.parentNode)form.remove();
+    reject(e);
+  }
  });
 }
 
